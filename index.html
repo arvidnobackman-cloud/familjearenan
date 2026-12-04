@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Familjearenan">
+<meta name="theme-color" content="#0d2a4a">
+<title>Familjearenan</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="ikon-180.png">
+<link rel="icon" href="ikon-192.png">
+<style>
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; font-family: system-ui, -apple-system, Roboto, sans-serif; color: #fff; }
+  body { background: radial-gradient(circle at 50% 0%, #2f74c0 0%, #0d2a4a 55%, #06121f 100%); background-attachment: fixed;
+    padding: max(10px, env(safe-area-inset-top)) 14px max(20px, env(safe-area-inset-bottom)); text-align: center; -webkit-tap-highlight-color: transparent; }
+  h1 { margin: 16px 0 4px; font-size: 32px; } h2 { margin: 8px 0; font-size: 24px; }
+  button { font: inherit; font-weight: 800; font-size: 18px; border: none; border-radius: 16px; padding: 13px 18px; background: #ffd23f; color: #2a1a00;
+    cursor: pointer; touch-action: manipulation; box-shadow: 0 5px 0 #b38a00; user-select: none; -webkit-user-select: none; }
+  button:active { transform: translateY(3px); box-shadow: 0 2px 0 #b38a00; }
+  button.grå { background: rgba(255,255,255,.16); color: #fff; box-shadow: 0 5px 0 rgba(0,0,0,.3); }
+  button.liten { font-size: 14px; padding: 8px 12px; }
+  button:disabled { opacity: .4; }
+  input { font: inherit; font-size: 19px; border-radius: 12px; border: 2px solid rgba(255,255,255,.3); background: #fff; color: #222; padding: 11px 12px; width: 100%; }
+  .låda { background: rgba(0,0,0,.3); border-radius: 20px; padding: 14px; max-width: 520px; margin: 0 auto 12px; }
+  .text { opacity: .8; line-height: 1.45; font-size: 15px; }
+  .dold { display: none !important; }
+  .rad { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; margin: 10px 0; align-items: center; }
+  #topp { display: flex; justify-content: space-between; align-items: center; max-width: 520px; margin: 0 auto 8px; font-weight: 800; font-size: 14px; }
+  #topp span { background: rgba(0,0,0,.3); border-radius: 10px; padding: 6px 10px; }
+  .emojival { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 8px 0; }
+  .emojival button { font-size: 26px; padding: 6px 8px; background: rgba(255,255,255,.12); box-shadow: none; }
+  .emojival button.vald { background: #ffd23f; }
+  .kod { font-size: 54px; font-weight: 900; letter-spacing: 10px; color: #ffd23f; text-shadow: 0 4px 16px rgba(0,0,0,.5); }
+  .spelarlista { list-style: none; padding: 0; margin: 6px 0; text-align: left; }
+  .spelarlista li { display: flex; justify-content: space-between; align-items: center; gap: 8px; background: rgba(255,255,255,.1); border-radius: 12px; padding: 9px 12px; margin: 5px 0; font-weight: 700; font-size: 17px; }
+  .spelarlista li.borta { opacity: .4; }
+  .spelarlista li.jag { outline: 2px solid #ffd23f; }
+  .kort { border-radius: 20px; padding: 16px; text-align: left; margin: 0 auto 12px; max-width: 520px; }
+  .kort h3 { margin: 0 0 4px; font-size: 22px; }
+  .os { background: linear-gradient(150deg, #f0a020, #8a4a00); }
+  .snö { background: linear-gradient(150deg, #5ab0ff, #1a4a8a); }
+  .plus { color: #4dff88; font-weight: 900; }
+  .pall { font-size: 60px; }
+  .stor-emoji { font-size: 80px; margin: 6px 0; }
+  #meddelande { position: fixed; left: 50%; bottom: max(24px, env(safe-area-inset-bottom)); transform: translateX(-50%); background: #fff; color: #0d2a4a; font-weight: 800;
+    border-radius: 16px; padding: 12px 18px; box-shadow: 0 8px 30px rgba(0,0,0,.5); max-width: 90vw; z-index: 30; transition: opacity .3s; }
+
+  /* --- Grenarna --- */
+  .grenhuvud { display: flex; justify-content: space-between; align-items: center; max-width: 520px; margin: 0 auto 6px; font-weight: 800; font-size: 15px; }
+  .livelista { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; max-width: 520px; margin: 0 auto 8px; min-height: 30px; }
+  .livelista span { background: rgba(0,0,0,.35); border-radius: 10px; padding: 4px 9px; font-weight: 800; font-size: 14px; }
+  .livelista span.jag { outline: 2px solid #ffd23f; }
+  #gren { max-width: 520px; margin: 0 auto; user-select: none; -webkit-user-select: none; }
+  .nedräkning { font-size: 130px; font-weight: 900; margin: 60px 0; color: #ffd23f; text-shadow: 0 6px 30px rgba(0,0,0,.5); }
+  .jättetext { font-size: 64px; font-weight: 900; font-variant-numeric: tabular-nums; margin: 10px 0; }
+  .jätteknapp { font-size: 34px; padding: 26px 30px; width: 100%; margin-top: 16px; }
+  .jätteknapp.rund { width: 210px; height: 210px; border-radius: 50%; font-size: 90px; padding: 0; }
+  .reaktionsruta { height: 46vh; border-radius: 24px; display: flex; align-items: center; justify-content: center; font-size: 34px; font-weight: 900;
+    background: rgba(255,255,255,.12); touch-action: none; cursor: pointer; margin-top: 8px; }
+  .reaktionsruta.röd { background: #d93a4a; } .reaktionsruta.grön { background: #2ecc71; }
+  .gnuggruta { height: 42vh; border-radius: 24px; background: rgba(255,255,255,.12); display: flex; flex-direction: column; align-items: center; justify-content: center; touch-action: none; }
+  .burk { font-size: 90px; display: inline-block; transition: transform .06s; }
+  .ritduk { background: #fff; border-radius: 20px; touch-action: none; display: block; margin: 8px auto; }
+  .tal { font-size: 52px; font-weight: 900; margin: 18px 0 8px; }
+  .talknapp { font-size: 30px; min-width: 90px; padding: 18px 12px; }
+  .talknapp.fel { background: #d93a4a; color: #fff; box-shadow: 0 5px 0 #7a1a24; }
+  .prickyta { position: relative; height: 58vh; background: rgba(255,255,255,.08); border-radius: 20px; overflow: hidden; touch-action: none; }
+  .prick { position: absolute; font-size: 46px; transform: translate(-50%, -50%); cursor: pointer; animation: pop .15s; padding: 6px; }
+  @keyframes pop { from { transform: translate(-50%, -50%) scale(.2); } }
+  .minnesplattor { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+  .platta { height: 21vh; border-radius: 22px; opacity: .4; box-shadow: none !important; transition: opacity .08s, transform .08s; }
+  .platta.lyser { opacity: 1; transform: scale(1.04); }
+  .platta.röd { background: #ff4d6d; } .platta.blå { background: #4dabff; } .platta.grön { background: #3ddc84; } .platta.gul { background: #ffd23f; }
+
+  /* --- Prispallen --- */
+  .prispall { display: flex; align-items: flex-end; justify-content: center; gap: 8px; margin: 14px 0 6px; }
+  .prispall div { width: 92px; border-radius: 12px 12px 0 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 6px; font-weight: 900; }
+  .prispall .figur { font-size: 40px; margin-bottom: 4px; }
+  .prispall .namn { font-size: 13px; font-weight: 800; word-break: break-word; padding: 0 4px; }
+
+  /* --- Snöbollsarenan (täcker hela skärmen) --- */
+  #arena { position: fixed; inset: 0; z-index: 20; background: #0b1e33; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #arena canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+  .arena-hel { position: absolute; right: 8px; top: 8px; }
+</style>
+</head>
+<body>
+
+<!-- ===== Första sidan ===== -->
+<div id="hem">
+  <h1>🏟️ Familjearenan</h1>
+  <div class="text" style="margin-bottom:14px">Tävla mot familjen – på varsin mobil!</div>
+  <div class="låda">
+    <b>Vad heter du?</b>
+    <input id="namn" maxlength="12" placeholder="Ditt namn" autocomplete="off" style="margin-top:8px">
+    <div class="emojival" id="emojival"></div>
+  </div>
+  <div class="låda">
+    <button id="skapa" style="width:100%">🏠 Skapa ett rum</button>
+    <div class="text" style="margin:14px 0 8px">…eller gå med i någon annans rum:</div>
+    <div class="rad" style="flex-wrap:nowrap;margin:0">
+      <input id="kodin" maxlength="4" placeholder="KOD" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:6px;font-weight:900;text-align:center">
+      <button id="gåmed">🚪 Gå med</button>
+    </div>
+  </div>
+  <div class="låda text" style="text-align:left">
+    <b>🏆 Familjens OS</b> – snabba grenar där alla tävlar samtidigt: reaktion, skaka mobilen, rita cirklar, minnesspel och mer. Medaljer och prispall!<br>
+    <b>❄️ Snöbollskrig</b> – spring runt och kasta snöbollar på varandra. Den som träffar flest vinner!<br><br>
+    Är ni få kan ni ta med 🤖 robotar. Alla behöver internet.
+  </div>
+</div>
+
+<div id="ansluter" class="dold"><h2 style="margin-top:80px">📡 Ansluter…</h2><div class="text" id="anslutertext"></div>
+  <button class="grå" id="avbryt" style="margin-top:20px">Avbryt</button></div>
+
+<!-- ===== I ett rum ===== -->
+<div id="rum" class="dold">
+  <div id="topp"><span id="rumskod"></span><button class="grå liten" id="lämna">🚪 Lämna</button></div>
+  <div id="skärm"></div>
+</div>
+<div id="arena" class="dold"></div>
+<div id="meddelande" class="dold"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="natet.js"></script>
+<script src="grenar.js"></script>
+<script src="snobollar.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const EMOJI = ['🦊', '🐼', '🐸', '🐵', '🦄', '🐯', '🐨', '🐷', '🐙', '🦖', '🐧', '🐰', '🐶', '🦁', '🐱', '👽'];
+const ROBOTNAMN = ['Robo-Rolf', 'Pixel', 'Bip-Bop', 'Snöbot', 'Kugge', 'Byte-Britt'];
+const BOKSTÄVER = 'BCDFGHJKLMNPRSTVXZ';
+const MEDALJ = ['🥇', '🥈', '🥉'], POÄNG = [5, 3, 2];
+const jag = { id: localStorage.getItem('fa-id') || Math.random().toString(36).slice(2, 10), namn: localStorage.getItem('fa-namn') || localStorage.getItem('fk-namn') || '',
+  emoji: localStorage.getItem('fa-emoji') || localStorage.getItem('fk-emoji') || '🦊' };
+localStorage.setItem('fa-id', jag.id);
+
+// ===== Småsaker =====
+let medId;
+function meddela(text) {
+  const m = $('meddelande'); m.textContent = text; m.classList.remove('dold'); m.style.opacity = 1;
+  clearTimeout(medId); medId = setTimeout(() => { m.style.opacity = 0; setTimeout(() => m.classList.add('dold'), 300); }, 3200);
+}
+let ac = null;
+function pip(f = 660, tid = 0.12) {
+  try { ac = ac || new AudioContext(); if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(); o.type = 'triangle'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.08, ac.currentTime); g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + tid);
+    o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + tid + 0.02); } catch (e) {}
+}
+function blanda(a) { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const slump = a => a[(Math.random() * a.length) | 0];
+let vaktlås = null;
+async function hållSkärmenVaken() { try { if ('wakeLock' in navigator) vaktlås = await navigator.wakeLock.request('screen'); } catch (e) {} }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('rum').classList.contains('dold')) hållSkärmenVaken(); });
+
+// ===== Första sidan =====
+$('namn').value = jag.namn;
+function ritaEmoji() { $('emojival').innerHTML = EMOJI.map(e => `<button class="${e === jag.emoji ? 'vald' : ''}" data-e="${e}">${e}</button>`).join(''); }
+$('emojival').onclick = e => { const b = e.target.closest('button'); if (!b) return; jag.emoji = b.dataset.e; localStorage.setItem('fa-emoji', jag.emoji); ritaEmoji(); };
+ritaEmoji();
+$('namn').oninput = () => { jag.namn = $('namn').value.trim(); localStorage.setItem('fa-namn', jag.namn); };
+const rumIAdressen = new URLSearchParams(location.search).get('rum');
+if (rumIAdressen) $('kodin').value = rumIAdressen.toUpperCase().slice(0, 4);
+function kollaNamn() {
+  if (!jag.namn) { meddela('Skriv ditt namn först! ✏️'); $('namn').focus(); return false; }
+  pip(1, 0.01); return true;
+}
+$('skapa').onclick = () => { if (kollaNamn()) skapaRum(); };
+$('gåmed').onclick = () => {
+  const kod = $('kodin').value.toUpperCase().replace(/[^A-Z]/g, '');
+  if (!kollaNamn()) return;
+  if (kod.length !== 4) { meddela('Koden har 4 bokstäver 🔤'); return; }
+  gåMed(kod);
+};
+$('kodin').onkeydown = e => { if (e.key === 'Enter') $('gåmed').click(); };
+function visaSida(id) { for (const s of ['hem', 'ansluter', 'rum']) $(s).classList.toggle('dold', s !== id); }
+
+// ===== Nätverket =====
+let nät = null, ärVärd = false, S = null, pingId = null, rumskod = '';
+function gör(h) { // jag gör något (trycker redo, skickar resultat…)
+  if (ärVärd) värdTar(jag.id, h);
+  else if (nät) nät.skicka({ typ: 'h', id: jag.id, h });
+}
+
+// ---- Gäst ----
+function gåMed(kod, igen = 0) {
+  ärVärd = false; rumskod = kod;
+  visaSida('ansluter'); $('anslutertext').textContent = `Letar efter rum ${kod}…`;
+  if (nät) { const gammal = nät; nät = null; gammal.stäng(); }
+  let denna = null;
+  denna = nät = Nät.gäst(kod, {
+    öppen() {
+      if (nät !== denna) return;
+      denna.skicka({ typ: 'hej', id: jag.id, namn: jag.namn, emoji: jag.emoji });
+      clearInterval(pingId); pingId = setInterval(() => nät === denna && denna.skicka({ typ: 'ping', id: jag.id }), 4000);
+      sessionStorage.setItem('fa-rum', kod);
+    },
+    meddelande(m) {
+      if (nät !== denna) return;
+      if (m.typ === 'snö') Snö.ta(m.d);
+      else if (m.typ === 'läge') { if ($('rum').classList.contains('dold')) { visaSida('rum'); hållSkärmenVaken(); } visa(m.S); }
+      else if (m.typ === 'fel') meddela(m.text);
+    },
+    stängd() { if (nät === denna) tappad(kod); },
+    fel(typ) {
+      if (nät !== denna) return;
+      if (typ === 'peer-unavailable' || (typ === 'timeout' && !S)) {
+        if (S && igen < 6) { setTimeout(() => gåMed(kod, igen + 1), 3000); $('anslutertext').textContent = 'Försöker igen…'; return; }
+        avsluta(); meddela(`Hittade inget rum med koden ${kod} 🤔`);
+      } else if (S && igen < 6) { setTimeout(() => gåMed(kod, igen + 1), 3000); }
+      else { avsluta(); meddela('Något gick fel med uppkopplingen 😕 (' + typ + ')'); }
+    },
+  });
+}
+function tappad(kod) {
+  meddela('Tappade kontakten… försöker igen 📡');
+  const tappadNät = nät;
+  setTimeout(() => { if (nät === tappadNät && !ärVärd) gåMed(kod, 1); }, 1500);
+}
+
+// ---- Värd ----
+const ansl = new Map(), hörd = {}; // spelarId -> anslutnings-id, senast hörd
+let kollId = null, liveId = null, smutsig = false;
+function skapaRum(försök = 0) {
+  ärVärd = true;
+  rumskod = Array.from({ length: 4 }, () => slump(BOKSTÄVER)).join('');
+  visaSida('ansluter'); $('anslutertext').textContent = 'Skapar rummet…';
+  if (nät) { const gammal = nät; nät = null; gammal.stäng(); }
+  nät = Nät.värd(rumskod, {
+    öppen() {
+      S = { v: 0, värd: jag.id, kod: rumskod, fas: 'lobby', spel: null, inst: { grenar: 5, snötid: 90 },
+        spelare: [nySpelare(jag.id, jag.namn, jag.emoji)] };
+      visaSida('rum'); hållSkärmenVaken(); sändLäge();
+      clearInterval(kollId); kollId = setInterval(kollaAnslutna, 3000);
+      clearInterval(liveId); liveId = setInterval(() => { if (smutsig && S) { smutsig = false; sändLäge(); } }, 300);
+    },
+    meddelande(anslId, m) {
+      if (!m || !m.id || !S) return;
+      hörd[m.id] = Date.now();
+      if (m.typ === 'in' || m.typ === 'kast') { snöHandling(m); return; } // snabbt: rör inte resten
+      if (m.typ === 'hej') {
+        ansl.set(m.id, anslId);
+        let p = S.spelare.find(p => p.id === m.id);
+        if (!p) { p = nySpelare(m.id); S.spelare.push(p); pip(880); }
+        p.namn = String(m.namn || 'Någon').slice(0, 12); p.emoji = EMOJI.includes(m.emoji) ? m.emoji : '🙂'; p.ansluten = true;
+        sändLäge();
+      } else if (m.typ === 'ping') {
+        ansl.set(m.id, anslId);
+        const p = S.spelare.find(p => p.id === m.id);
+        if (p && !p.ansluten) { p.ansluten = true; sändLäge(); }
+      } else if (m.typ === 'hejdå') {
+        const p = S.spelare.find(p => p.id === m.id); if (p) { p.ansluten = false; hörd[m.id] = 0; kollaFramsteg(); sändLäge(); }
+      } else if (m.typ === 'h' && S.spelare.some(p => p.id === m.id)) värdTar(m.id, m.h);
+    },
+    stängd(anslId) {
+      if (!S) return;
+      for (const [id, a] of ansl) if (a === anslId) { const p = S.spelare.find(p => p.id === id); if (p) p.ansluten = false; }
+      kollaFramsteg(); sändLäge();
+    },
+    fel(typ) {
+      if (typ === 'unavailable-id' && försök < 5) { skapaRum(försök + 1); return; }
+      if (S) { meddela('Uppkopplingen krånglar… 📡'); return; }
+      avsluta(); meddela('Kunde inte skapa rummet 😕 (' + typ + ')');
+    },
+  });
+}
+const nySpelare = (id, namn = '', emoji = '🙂', bot = false) => ({ id, namn, emoji, bot, poäng: 0, med: [0, 0, 0], ansluten: true });
+function kollaAnslutna() {
+  let ändrat = false;
+  for (const p of S.spelare) {
+    if (p.id === jag.id || p.bot) continue;
+    const borta = !hörd[p.id] || Date.now() - hörd[p.id] > 13000;
+    if (p.ansluten && borta) { p.ansluten = false; ändrat = true; }
+  }
+  if (ändrat) { kollaFramsteg(); sändLäge(); }
+}
+function sändLäge() {
+  S.v++;
+  for (const p of S.spelare) if (p.id !== jag.id && !p.bot && ansl.has(p.id)) nät.skicka(ansl.get(p.id), { typ: 'läge', S });
+  visa(S);
+}
+function felTill(id, text) {
+  if (id === jag.id) meddela(text);
+  else if (ansl.has(id)) nät.skicka(ansl.get(id), { typ: 'fel', text });
+}
+function avsluta() {
+  clearInterval(pingId); clearInterval(kollId); clearInterval(liveId); stoppaSnö(); clearTimeout(osVakt);
+  if (städa) { städa(); städa = null; }
+  if (nät) { const n = nät; nät = null; if (!ärVärd) n.skicka({ typ: 'hejdå', id: jag.id }); setTimeout(() => n.stäng(), 200); }
+  S = null; ärVärd = false; ansl.clear(); senasteNyckel = '';
+  sessionStorage.removeItem('fa-rum');
+  visaSida('hem');
+}
+$('avbryt').onclick = avsluta;
+$('lämna').onclick = () => { if (confirm(ärVärd ? 'Om du lämnar stängs rummet för alla. Säkert?' : 'Vill du lämna rummet?')) avsluta(); };
+addEventListener('beforeunload', e => { if (ärVärd && S && S.spelare.some(p => !p.bot && p.id !== jag.id)) { e.preventDefault(); e.returnValue = ''; } });
+
+// ===== Spelreglerna (körs bara hos värden) =====
+const aktiva = () => S.spelare.filter(p => p.ansluten);
+const hitta = id => S.spelare.find(p => p.id === id);
+const namnPå = id => { const p = hitta(id); return p ? `${p.emoji} ${p.namn}` : '?'; };
+let osVakt = null;
+function värdTar(id, h) {
+  if (!S || !h) return;
+  const ärChef = id === S.värd;
+  if (h.typ === 'live') { // live-poäng skickas ut lite då och då, inte varje gång
+    if (S.fas === 'os-spela' && Number.isFinite(h.v)) { S.os.live[id] = h.v; smutsig = true; }
+    return;
+  }
+  switch (h.typ) {
+    case 'inst': if (ärChef) { if ([3, 5, 8].includes(h.grenar)) S.inst.grenar = h.grenar; if ([60, 90, 120].includes(h.snötid)) S.inst.snötid = h.snötid; } break;
+    case 'robot':
+      if (!ärChef || S.fas !== 'lobby') break;
+      if (h.n > 0) {
+        const bots = S.spelare.filter(p => p.bot);
+        if (S.spelare.length >= 8) { felTill(id, 'Det får plats 8 i rummet 😅'); return; }
+        const namn = ROBOTNAMN.find(n => !bots.some(b => b.namn === n)) || 'Robot';
+        S.spelare.push(nySpelare('bot-' + Math.random().toString(36).slice(2, 7), namn, '🤖', true));
+      } else { const b = S.spelare.filter(p => p.bot).pop(); if (b) S.spelare.splice(S.spelare.indexOf(b), 1); }
+      break;
+    case 'starta':
+      if (!ärChef) break;
+      if (h.spel === 'snö' && aktiva().length < 2) { felTill(id, 'Snöbollskrig behöver minst 2 – lägg till en 🤖 robot!'); return; }
+      if (h.spel === 'os') startaOS(); else if (h.spel === 'snö') startaSnö();
+      break;
+    case 'lobby': if (ärChef) { stoppaSnö(); clearTimeout(osVakt); S.fas = 'lobby'; S.spel = null; } break;
+    case 'redo': if (S.fas === 'os-intro') S.os.redo[id] = true; break;
+    case 'res':
+      if (S.fas !== 'os-spela' || !S.os.deltar.includes(id) || S.os.res[id] !== undefined || !Number.isFinite(h.v)) return;
+      S.os.res[id] = h.v; S.os.live[id] = h.v;
+      break;
+    case 'nästa':
+      if (!ärChef || S.fas !== 'os-resultat') break;
+      if (S.os.nr < S.os.grenar.length - 1) nästaGren(); else S.fas = 'os-slut';
+      break;
+    case 'skynda':
+      if (!ärChef) break;
+      if (S.fas === 'os-intro') tillOSSpela();
+      else if (S.fas === 'os-spela') osResultat();
+      break;
+  }
+  kollaFramsteg();
+  sändLäge();
+}
+function kollaFramsteg() {
+  if (!S) return;
+  const ids = aktiva().map(p => p.id);
+  if (S.fas === 'os-intro' && ids.every(id => S.os.redo[id])) tillOSSpela();
+  else if (S.fas === 'os-spela' && S.os.deltar.filter(id => ids.includes(id)).every(id => S.os.res[id] !== undefined)) osResultat();
+}
+
+// --- Familjens OS ---
+function startaOS() {
+  stoppaSnö();
+  S.spel = 'os';
+  for (const p of S.spelare) { p.poäng = 0; p.med = [0, 0, 0]; }
+  S.os = { grenar: blanda([...GRENAR.LISTA]).slice(0, S.inst.grenar), nr: -1, redo: {}, res: {}, live: {}, deltar: [], plac: null, plus: {} };
+  nästaGren();
+}
+function nästaGren() {
+  const o = S.os; o.nr++; o.redo = {}; o.res = {}; o.live = {}; o.plac = null; o.plus = {};
+  for (const p of S.spelare) if (p.bot) o.redo[p.id] = true; // robotar är alltid redo
+  S.fas = 'os-intro';
+}
+function tillOSSpela() {
+  const o = S.os, g = GRENAR.G[o.grenar[o.nr]], nr = o.nr;
+  S.fas = 'os-spela'; o.res = {}; o.live = {}; o.deltar = aktiva().map(p => p.id);
+  for (const p of S.spelare) if (p.bot && o.deltar.includes(p.id)) {
+    setTimeout(() => {
+      if (!S || S.fas !== 'os-spela' || S.os.nr !== nr) return;
+      o.res[p.id] = g.bot(); o.live[p.id] = o.res[p.id]; kollaFramsteg(); sändLäge();
+    }, (2.4 + Math.min(g.max, 20) * (0.4 + Math.random() * 0.4)) * 1000);
+  }
+  clearTimeout(osVakt); // om någon aldrig blir klar går vi vidare ändå
+  osVakt = setTimeout(() => { if (S && S.fas === 'os-spela' && S.os.nr === nr) { osResultat(); sändLäge(); } }, (g.max + 15) * 1000);
+}
+function osResultat() {
+  clearTimeout(osVakt);
+  const o = S.os, g = GRENAR.G[o.grenar[o.nr]];
+  const klara = o.deltar.filter(id => o.res[id] !== undefined).sort((a, b) => g.bättre(o.res[b]) - g.bättre(o.res[a]));
+  o.plac = []; o.plus = {};
+  let plats = 0;
+  klara.forEach((id, i) => {
+    if (i === 0 || g.bättre(o.res[id]) !== g.bättre(o.res[klara[i - 1]])) plats = i; // lika bra = samma plats
+    o.plac.push({ id, plats });
+    const n = POÄNG[plats] || 1, p = hitta(id);
+    o.plus[id] = n;
+    if (p) { p.poäng += n; if (plats < 3) p.med[plats]++; }
+  });
+  for (const id of o.deltar) if (o.res[id] === undefined) o.plac.push({ id, plats: null });
+  S.fas = 'os-resultat';
+}
+
+// --- Snöbollskriget ---
+let snöVärld = null, snöLoop = null, snöIn = {}, snöKast = [];
+function startaSnö() {
+  stoppaSnö(); clearTimeout(osVakt);
+  S.spel = 'snö';
+  const deltar = aktiva().map(p => p.id);
+  S.snö = { deltar, tid: S.inst.snötid, res: null };
+  snöVärld = Snö.nyVärld(deltar.length, S.inst.snötid);
+  snöIn = {}; snöKast = [];
+  S.fas = 'snö-spela';
+  let tick = 0, senast = performance.now();
+  snöLoop = setInterval(() => {
+    const nu = performance.now(), dt = Math.min(0.1, (nu - senast) / 1000); senast = nu;
+    const d = S.snö.deltar, inp = d.map(id => snöIn[id] || { x: 0, y: 0 });
+    d.forEach((id, i) => { const p = hitta(id); if (p && p.bot) { const r = Snö.robot(snöVärld, i, dt); inp[i] = r.in; if (r.kast !== null) snöKast.push([i, r.kast]); } });
+    Snö.steg(snöVärld, dt, inp, snöKast.splice(0));
+    if (++tick % 2 === 0 || snöVärld.slut) skickaSnö();
+    if (snöVärld.slut) snöSlut();
+  }, 33);
+}
+function snöHandling(m) { // joystick och kast från en gäst
+  if (!S || S.fas !== 'snö-spela') return;
+  const i = S.snö.deltar.indexOf(m.id); if (i < 0) return;
+  if (m.typ === 'in') snöIn[m.id] = { x: Math.max(-1, Math.min(1, +m.x || 0)), y: Math.max(-1, Math.min(1, +m.y || 0)) };
+  else if (Number.isFinite(m.a)) snöKast.push([i, m.a]);
+}
+function skickaSnö() {
+  const d = Snö.bild(snöVärld);
+  for (const p of S.spelare) if (p.id !== jag.id && !p.bot && p.ansluten && ansl.has(p.id)) nät.skicka(ansl.get(p.id), { typ: 'snö', d });
+  Snö.ta(d);
+}
+function snöSlut() {
+  stoppaSnö();
+  S.snö.res = S.snö.deltar.map((id, i) => ({ id, träffar: snöVärld.spelare[i].träffar, träffad: snöVärld.spelare[i].träffad }));
+  S.fas = 'snö-slut';
+  sändLäge();
+}
+function stoppaSnö() { clearInterval(snöLoop); snöLoop = null; }
+
+// ===== Rita skärmen (körs hos alla) =====
+let senasteNyckel = '', senasteFas = '', städa = null;
+function visa(nyS) {
+  S = nyS;
+  $('rumskod').textContent = `🏠 Rum ${S.kod} · 👥 ${S.spelare.filter(p => p.ansluten).length}`;
+  const v = vy();
+  if (v.nyckel !== senasteNyckel) {
+    if (städa) { städa(); städa = null; }
+    senasteNyckel = v.nyckel; $('skärm').innerHTML = v.stat; scrollTo(0, 0);
+    if (v.efter) städa = v.efter() || null;
+  }
+  const dyn = $('dyn'); if (dyn) dyn.innerHTML = v.dyn ? v.dyn() : '';
+  if (S.fas === 'lobby' && ärVärd) ritaVal();
+  if (S.fas !== senasteFas) { senasteFas = S.fas; if (S.fas !== 'os-spela' && S.fas !== 'snö-spela') pip(S.fas.endsWith('slut') ? 1047 : 740); if (navigator.vibrate) navigator.vibrate(40); }
+}
+const knapp = (text, h, klass = '') => `<button class="${klass}" data-h='${esc(JSON.stringify(h))}'>${text}</button>`;
+const väntaPåVärden = () => `<div class="text" style="margin-top:8px">Väntar på ${esc(namnPå(S.värd))}…</div>`;
+const medaljer = p => '🥇'.repeat(p.med[0]) + '🥈'.repeat(p.med[1]) + '🥉'.repeat(p.med[2]);
+const tabell = (plus = {}) => '<ul class="spelarlista">' + [...S.spelare].sort((a, b) => b.poäng - a.poäng).map(p =>
+  `<li class="${p.ansluten ? '' : 'borta'} ${p.id === jag.id ? 'jag' : ''}"><span>${p.emoji} ${esc(p.namn)}${p.id === S.värd ? ' 👑' : ''}</span>
+   <span>${S.spel === 'os' ? `<span style="font-size:13px">${medaljer(p)}</span> ` : ''}${plus[p.id] ? `<span class="plus">+${plus[p.id]}</span> ` : ''}${S.spel === 'os' ? p.poäng + ' p' : ''}</span></li>`).join('') + '</ul>';
+const väntarPå = (obj, ids) => {
+  const kvar = S.spelare.filter(p => p.ansluten && ids.includes(p.id) && obj[p.id] === undefined);
+  if (!kvar.length) return '';
+  return `<div class="text" style="margin-top:10px">⏳ Väntar på: ${kvar.map(p => p.emoji + ' ' + esc(p.namn)).join(', ')}</div>` +
+    (ärVärd ? `<button class="grå liten" data-h='{"typ":"skynda"}' style="margin-top:8px">⏩ Fortsätt utan dem</button>` : '');
+};
+
+// Live-poäng: skicka högst 4 gånger i sekunden
+let liveVärde = null, liveTid = 0, liveTimer = null;
+function skickaLive(v) {
+  liveVärde = v; if (liveTimer) return;
+  liveTimer = setTimeout(() => { liveTimer = null; liveTid = Date.now(); gör({ typ: 'live', v: liveVärde }); }, Math.max(0, 250 - (Date.now() - liveTid)));
+}
+
+function vy() {
+  const f = S.fas, id = jag.id;
+  // ---------- Lobbyn ----------
+  if (f === 'lobby') return {
+    nyckel: 'lobby' + ärVärd,
+    stat: `<div class="låda"><div class="text">Säg koden till familjen:</div><div class="kod">${S.kod}</div>
+      <button class="grå liten" id="bjud">📤 Skicka länk</button></div>
+      <div class="låda"><b>👥 Spelare</b><div id="dyn"></div></div>
+      <div id="val"></div>`,
+    dyn: () => tabell() + (ärVärd ? '' : `<div class="text" style="margin-top:8px">⏳ Väntar på att ${esc(namnPå(S.värd))} startar…</div>`),
+    efter() {
+      $('bjud').onclick = async () => {
+        const url = location.origin + location.pathname + '?rum=' + S.kod + (Nät.LOKAL ? '&lokal' : '');
+        if (navigator.share) { try { await navigator.share({ title: 'Familjearenan', text: `Kom och tävla! Rumskod: ${S.kod}`, url }); } catch (e) {} }
+        else { try { await navigator.clipboard.writeText(url); meddela('Länken är kopierad! 📋'); } catch (e) { meddela(url); } }
+      };
+    },
+  };
+  // ---------- OS ----------
+  const o = S.os;
+  if (f === 'os-intro') {
+    const k = o.grenar[o.nr], g = GRENAR.G[k], redo = !!o.redo[id];
+    return {
+      nyckel: `oi${o.nr}${redo}`,
+      stat: `<div class="låda"><div class="text">🏆 Familjens OS · Gren ${o.nr + 1} av ${o.grenar.length}</div>
+        <div class="stor-emoji">${g.emoji}</div><h2>${esc(g.namn)}</h2>
+        <div class="text" style="font-size:17px;margin:8px 0 14px">${esc(g.hur)}</div>
+        ${redo ? '<div style="font-size:20px;font-weight:800">✅ Du är redo!</div>' : '<button id="redo" style="width:100%;font-size:22px">✋ Jag är redo!</button>'}
+        <div id="dyn"></div></div>`,
+      dyn: () => väntarPå(Object.fromEntries(Object.keys(o.redo).map(k => [k, 1])), S.spelare.map(p => p.id)),
+      efter() {
+        const b = $('redo'); if (!b) return;
+        b.onclick = () => { if (g.förbered) g.förbered(); pip(880); gör({ typ: 'redo' }); };
+      },
+    };
+  }
+  if (f === 'os-spela') {
+    const k = o.grenar[o.nr], g = GRENAR.G[k], med = o.deltar.includes(id), klar = o.res[id] !== undefined;
+    const huvud = `<div class="grenhuvud"><span>${g.emoji} ${esc(g.namn)}</span><span class="text">Gren ${o.nr + 1}/${o.grenar.length}</span></div>`;
+    const live = () => '<div class="livelista">' + o.deltar.map(pid => {
+      const p = hitta(pid); if (!p) return '';
+      const v = o.live[pid], färdig = o.res[pid] !== undefined;
+      return `<span class="${pid === id ? 'jag' : ''}">${p.emoji} ${v === undefined || k === 'tio' ? (färdig ? '✅' : '⏳') : esc(g.visa(v)) + (färdig ? ' ✅' : '')}</span>`;
+    }).join('') + '</div>';
+    if (!med) return { nyckel: `os-ute${o.nr}`, stat: `${huvud}<div class="låda"><div class="text">Den här grenen har redan börjat. Du är med i nästa! 😊</div></div><div id="dyn"></div>`, dyn: live };
+    if (klar) return {
+      nyckel: `os-klar${o.nr}`,
+      stat: `${huvud}<div class="låda"><div class="pall">✅</div><h2>Klar!</h2><div class="text">Ditt resultat:</div>
+        <div style="font-size:30px;font-weight:900;margin:6px 0">${esc(g.visa(o.res[id]))}</div>
+        <div class="text">Så här går det för de andra:</div><div id="dyn"></div></div>`,
+      dyn: () => live() + väntarPå(o.res, o.deltar),
+    };
+    return {
+      nyckel: `os-spela${o.nr}`,
+      stat: `${huvud}<div id="dyn"></div><div id="gren"></div>`,
+      dyn: live,
+      efter() {
+        let skickat = false;
+        return GRENAR.starta(k, $('gren'), v => { if (skickat) return; skickat = true; setTimeout(() => gör({ typ: 'res', v }), 1000); }, skickaLive);
+      },
+    };
+  }
+  if (f === 'os-resultat') {
+    const k = o.grenar[o.nr], g = GRENAR.G[k];
+    return {
+      nyckel: `os-res${o.nr}`,
+      stat: `<div class="låda"><div class="text">Gren ${o.nr + 1} av ${o.grenar.length}</div><h2>${g.emoji} ${esc(g.namn)}</h2>
+        <ul class="spelarlista">${o.plac.map(({ id: pid, plats }) => `<li class="${pid === id ? 'jag' : ''}">
+          <span>${plats === null ? '❌' : MEDALJ[plats] || (plats + 1) + '.'} ${esc(namnPå(pid))}</span>
+          <span>${plats === null ? '<span class="text">blev inte klar</span>' : esc(g.visa(o.res[pid])) + ` <span class="plus">+${o.plus[pid]}</span>`}</span></li>`).join('')}</ul></div>
+        <div class="låda"><b>🏆 Totalt</b>${tabell()}
+        ${ärVärd ? knapp(o.nr < o.grenar.length - 1 ? 'Nästa gren ➜' : '🏆 Prisutdelning!', { typ: 'nästa' }) : väntaPåVärden()}</div>`,
+      efter() { const mig = o.plac.find(x => x.id === id); if (mig && mig.plats === 0) { pip(1047, 0.2); setTimeout(() => pip(1319, 0.3), 150); } },
+    };
+  }
+  if (f === 'os-slut') {
+    const ordning = [...S.spelare].filter(p => o.deltar.includes(p.id) || p.poäng > 0).sort((a, b) => b.poäng - a.poäng || b.med[0] - a.med[0]);
+    const pall = [ordning[1], ordning[0], ordning[2]];
+    const höjd = [110, 150, 80], färg = ['#c0c8d0', '#ffd23f', '#d08850'], plats = ['2', '1', '3'];
+    return {
+      nyckel: 'os-slut' + o.grenar.join(),
+      stat: `<div class="låda"><h2>🏆 Prisutdelning!</h2>
+        <div class="prispall">${pall.map((p, i) => p ? `<div style="height:${höjd[i] + 70}px;background:linear-gradient(transparent 70px, ${färg[i]} 70px);color:#2a1a00">
+          <span class="figur">${p.emoji}</span><span class="namn" style="color:#fff">${esc(p.namn)}</span><span style="margin-top:auto;margin-bottom:8px;font-size:30px">${plats[i]}</span></div>` : '<div style="height:0"></div>').join('')}</div>
+        <div style="font-size:20px;font-weight:800">${ordning[0] ? `${ordning[0].emoji} ${esc(ordning[0].namn)} är OS-mästare! 🎉` : ''}</div>
+        ${tabell()}
+        ${ärVärd ? `<div class="rad">${knapp('🔁 Nytt OS', { typ: 'starta', spel: 'os' })}${knapp('❄️ Snöbollskrig!', { typ: 'starta', spel: 'snö' })}${knapp('🏠 Lobbyn', { typ: 'lobby' }, 'grå')}</div>` : väntaPåVärden()}</div>`,
+      efter() { [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => pip(f, 0.25), i * 160)); },
+    };
+  }
+  // ---------- Snöbollskriget ----------
+  const s = S.snö;
+  if (f === 'snö-spela') return {
+    nyckel: 'snö' + s.deltar.join(),
+    stat: `<div class="låda"><h2>❄️ Snöbollskrig pågår!</h2></div>`,
+    efter() {
+      const info = s.deltar.map(pid => { const p = hitta(pid); return { namn: p ? p.namn : '?', emoji: p ? p.emoji : '🙂' }; });
+      Snö.visa($('arena'), s.deltar.indexOf(id), info,
+        (x, y) => { if (ärVärd) snöIn[id] = { x, y }; else if (nät) nät.skicka({ typ: 'in', id, x, y }); },
+        a => { if (ärVärd) { const i = s.deltar.indexOf(id); if (i >= 0) snöKast.push([i, a]); } else if (nät) nät.skicka({ typ: 'kast', id, a }); });
+      return () => Snö.göm();
+    },
+  };
+  if (f === 'snö-slut') {
+    const lista = [...s.res].sort((a, b) => b.träffar - a.träffar || a.träffad - b.träffad);
+    const mest = [...s.res].sort((a, b) => b.träffad - a.träffad)[0];
+    let plats = 0;
+    return {
+      nyckel: 'snö-slut' + s.deltar.join(),
+      stat: `<div class="låda"><div class="pall">❄️🏆</div><h2>${lista[0] ? esc(namnPå(lista[0].id)) + ' vann!' : ''}</h2>
+        <ul class="spelarlista">${lista.map((r, i) => { if (i && (r.träffar !== lista[i - 1].träffar || r.träffad !== lista[i - 1].träffad)) plats = i;
+          return `<li class="${r.id === id ? 'jag' : ''}"><span>${MEDALJ[plats] || (plats + 1) + '.'} ${esc(namnPå(r.id))}</span><span>🎯 ${r.träffar} · ⛄ ${r.träffad}</span></li>`; }).join('')}</ul>
+        <div class="text">🎯 = träffar &nbsp; ⛄ = blev träffad${mest && mest.träffad ? `<br>Mest snöig: ${esc(namnPå(mest.id))} (${mest.träffad} gånger ⛄)` : ''}</div>
+        ${ärVärd ? `<div class="rad">${knapp('🔁 Igen!', { typ: 'starta', spel: 'snö' })}${knapp('🏆 OS', { typ: 'starta', spel: 'os' })}${knapp('🏠 Lobbyn', { typ: 'lobby' }, 'grå')}</div>` : väntaPåVärden()}</div>`,
+    };
+  }
+  return { nyckel: 'okänd', stat: '<div class="text">…</div>' };
+}
+// Värdens val i lobbyn (ritas om utan att resten av skärmen byggs om)
+function ritaVal() {
+  const val = $('val'); if (!val) return;
+  const n = S.inst.grenar, t = S.inst.snötid, bots = S.spelare.filter(p => p.bot).length;
+  val.innerHTML = `<div class="låda"><b>🤖 Robotar:</b> ${bots}
+      <div class="rad">${knapp('➕ Lägg till robot', { typ: 'robot', n: 1 }, 'grå liten')}${bots ? knapp('➖ Ta bort', { typ: 'robot', n: -1 }, 'grå liten') : ''}</div></div>
+    <div class="kort os"><h3>🏆 Familjens OS</h3><div class="text">Korta grenar där alla tävlar samtidigt på sin egen mobil. Medaljer och prispall på slutet!</div>
+      <div class="rad" style="justify-content:flex-start"><b>Grenar:</b>${[3, 5, 8].map(x => knapp(String(x), { typ: 'inst', grenar: x }, x === n ? 'liten' : 'grå liten')).join('')}</div>
+      ${knapp('▶ Starta OS', { typ: 'starta', spel: 'os' })}</div>
+    <div class="kort snö"><h3>❄️ Snöbollskrig</h3><div class="text">Spring runt och kasta snöbollar! Den som får flest träffar vinner. Funkar bäst med mobilen på sidan. 2+ spelare (robotar räknas).</div>
+      <div class="rad" style="justify-content:flex-start"><b>Tid:</b>${[[60, '1 min'], [90, '1½ min'], [120, '2 min']].map(([x, txt]) => knapp(txt, { typ: 'inst', snötid: x }, x === t ? 'liten' : 'grå liten')).join('')}</div>
+      ${knapp('▶ Starta snöbollskrig', { typ: 'starta', spel: 'snö' })}</div>`;
+}
+
+// Alla knappar med data-h skickar en handling
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-h]'); if (!b || b.disabled) return;
+  gör(JSON.parse(b.dataset.h));
+});
+
+// Om man laddar om sidan som gäst går man med igen automatiskt
+const sparatRum = sessionStorage.getItem('fa-rum');
+if (sparatRum && jag.namn) gåMed(sparatRum);
+
+window.arenaTest = { jag, S: () => S, gör, skapaRum, gåMed, värdTar, värld: () => snöVärld, nät: () => nät };
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
